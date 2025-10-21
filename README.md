@@ -1,45 +1,73 @@
-This is a [Next.js](https://nextjs.org/) template to use when reporting a [bug in the Next.js repository](https://github.com/vercel/next.js/issues) with the `app/` directory.
+# Turbopack PostCSS `@value` Bug Reproduction
 
-## Getting Started
+This repository demonstrates a bug in **Next.js (Turbopack)** where CSS Modules using the PostCSS `@value` syntax are **not correctly processed**.  
+The same setup works as expected when using Webpack.
 
-These are the steps you should follow when creating a bug report:
+---
 
-- Bug reports must be verified against the `next@canary` release. The canary version of Next.js ships daily and includes all features and fixes that have not been released to the stable version yet. Think of canary as a public beta. Some issues may already be fixed in the canary version, so please verify that your issue reproduces before opening a new issue. Issues not verified against `next@canary` will be closed after 30 days.
-- Make sure your issue is not a duplicate. Use the [GitHub issue search](https://github.com/vercel/next.js/issues) to see if there is already an open issue that matches yours. If that is the case, upvoting the other issue's first comment is desirable as we often prioritize issues based on the number of votes they receive. Note: Adding a "+1" or "same issue" comment without adding more context about the issue should be avoided. If you only find closed related issues, you can link to them using the issue number and `#`, eg.: `I found this related issue: #3000`.
-- If you think the issue is not in Next.js, the best place to ask for help is our [Discord community](https://nextjs.org/discord) or [GitHub discussions](https://github.com/vercel/next.js/discussions). Our community is welcoming and can often answer a project-related question faster than the Next.js core team.
-- Make the reproduction as minimal as possible. Try to exclude any code that does not help reproducing the issue. E.g. if you experience problems with Routing, including ESLint configurations or API routes aren't necessary. The less lines of code is to read through, the easier it is for the Next.js team to investigate. It may also help catching bugs in your codebase before publishing an issue.
-- Don't forget to create a new repository on GitHub and make it public so that anyone can view it and reproduce it.
+## 🧩 [The Issue](https://github.com/vercel/next.js/issues/85173)
 
-## How to use this template
+When using `@value` in a CSS Module to define or import constants or class names:
+- **Imported values** Turbopack leaves the raw token (e.g. `custom`) in the final CSS instead of resolving it.
+- **Imported class names** Turbopack rename the imported class ignoring the original class name.
 
-Execute [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app) with [npm](https://docs.npmjs.com/cli/init), [Yarn](https://yarnpkg.com/lang/en/docs/cli/create/), or [pnpm](https://pnpm.io) to bootstrap the example:
+### ✅ Webpack output css
+```css
+/* /src/app/page.module.css */
+  
+.page_page__ZU32B {
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    height: 100vh;
+}
 
-```bash
-npx create-next-app --example reproduction-template reproduction-app
+.page_greenify__ESLM3 {
+    opacity: 1; /* otherwise this will be stripped out */
+}
+
+
+/* /src/app/redBg.module.css */
+
+.redBg_redBg__7VTYH {
+    height: 100px;
+    width: 100px;
+    background: #0c77f8;
+    border: 1px #fff solid;
+}
+
+.page_greenify__ESLM3 .redBg_redBg__7VTYH {
+    background-color: green;
+}
 ```
 
-```bash
-yarn create next-app --example reproduction-template reproduction-app
+### ❌ Turbopack output css
+```css
+/* [project]/src/app/page.module.css [app-client] (css) */
+.page-module___8aEwW__page {
+  background: black;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  height: 100vh;
+  display: flex;
+}
+
+.page-module___8aEwW__greenify {
+  opacity: 1;
+}
+
+/* [project]/src/app/redBg.module.css [app-client] (css) */
+.redBg-module__mv2fOq__redBg {
+  background: custom;
+  border: 1px solid #fff;
+  width: 100px;
+  height: 100px;
+}
+
+.redBg-module__mv2fOq__greenify .redBg-module__mv2fOq__redBg {
+  background-color: green;
+}
 ```
-
-```bash
-pnpm create next-app --example reproduction-template reproduction-app
-```
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [How to Contribute to Open Source (Next.js)](https://www.youtube.com/watch?v=cuoNzXFLitc) - a video tutorial by Lee Robinson
-- [Triaging in the Next.js repository](https://github.com/vercel/next.js/blob/canary/contributing.md#triaging) - how we work on issues
-- [CodeSandbox](https://codesandbox.io/s/github/vercel/next.js/tree/canary/examples/reproduction-template) - Edit this repository on CodeSandbox
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deployment
-
-If your reproduction needs to be deployed, the easiest way is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
