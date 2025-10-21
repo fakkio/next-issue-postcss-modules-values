@@ -1,0 +1,15 @@
+@value custom: #0c77f8;
+
+.page {
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    height: 100vh;
+}
+
+.greenify {
+    opacity: 1; /* otherwise this will be stripped out */
+}
+

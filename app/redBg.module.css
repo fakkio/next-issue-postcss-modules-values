@@ -1,0 +1,13 @@
+@value greenify from './page.module.css';
+@value custom from './page.module.css';
+
+.redBg {
+    height: 100px;
+    width: 100px;
+    background: custom;
+    border: 1px #fff solid;
+}
+
+.greenify .redBg {
+    background-color: green;
+}
